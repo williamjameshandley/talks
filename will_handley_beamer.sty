@@ -55,13 +55,55 @@
 \usepackage{tikz}
 \usetikzlibrary{calc}
 \newcommand{\av}[2][]{\left\langle #2\right\rangle_{#1}}
+\newcounter{studentcount}
 \newcommand{\student}[3]{
+    \stepcounter{studentcount}
     \tikz[overlay,remember picture]{
-        \node[anchor=north east] (A) at ($(current page.north east)+(0,0)$) {\includegraphics[width=0.09\textheight]{people/#1}};
-        \node[anchor=north east] (B) at (A.north west) {#2};
-        \node[anchor=north east] (B) at (B.south east) {\tiny #3};
+        \ifnum\value{studentcount}=1
+            \node[anchor=north east] (student-photo-1) at ($(current page.north east)+(0,0)$) {\includegraphics[width=0.09\textheight]{people/#1}};
+            \node[anchor=north east] (student-name-1) at (student-photo-1.north west) {#2};
+            \node[anchor=north east] at (student-name-1.south east) {\tiny #3};
+        \else
+            \node[anchor=north east] (student-photo-2) at ($(student-name-1.north west)+(-0.5em,0)$) {\includegraphics[width=0.09\textheight]{people/#1}};
+            \node[anchor=north east] (student-name-2) at (student-photo-2.north west) {#2};
+            \node[anchor=north east] at (student-name-2.south east) {\tiny #3};
+        \fi
     }
-    \vspace{-0.1\textheight}
+    \ifnum\value{studentcount}=1\vspace{-0.1\textheight}\fi
+}
+\addtobeamertemplate{frametitle}{\setcounter{studentcount}{0}}{}
+
+% \groupmember{photo}{initials}{name}{role}: square photo cropped from the top (initials
+% if people/<photo>.jpg is absent), one-line name shrunk to fit, role beneath.
+\newsavebox{\memberphoto}
+\newsavebox{\membername}
+\newlength{\membersize}
+\setlength{\membersize}{1.90cm}
+\newcommand{\groupmember}[4]{%
+    \begin{minipage}[t]{\membersize}
+        \centering\fontsize{6.5}{7}\selectfont\lineskip=1pt
+        \begin{tikzpicture}
+            \useasboundingbox (-0.5\membersize,0) rectangle (0.5\membersize,-\membersize);
+            \IfFileExists{people/#1.jpg}{%
+                \sbox{\memberphoto}{\includegraphics[height=\membersize]{people/#1.jpg}}%
+                \ifdim\wd\memberphoto<\membersize
+                    \sbox{\memberphoto}{\includegraphics[width=\membersize]{people/#1.jpg}}%
+                \fi
+                \clip[rounded corners=2pt] (-0.5\membersize,0) rectangle (0.5\membersize,-\membersize);
+                \node[inner sep=0pt,anchor=north] at (0,0) {\usebox{\memberphoto}};
+            }{%
+                \fill[C0,rounded corners=2pt] (-0.5\membersize,0) rectangle (0.5\membersize,-\membersize);
+                \node[text=white,font=\Large\bfseries] at (0,-0.5\membersize) {#2};
+            }
+        \end{tikzpicture}\\
+        \sbox{\membername}{\fontsize{6.5}{7}\selectfont\bfseries #3}%
+        \ifdim\wd\membername>\membersize
+            \resizebox{\membersize}{!}{\usebox{\membername}}%
+        \else
+            \usebox{\membername}%
+        \fi\\[-1pt]
+        {\fontsize{5.5}{6}\selectfont\color{C0}#4\par}
+    \end{minipage}%
 }
 
 % Number slides from zero
