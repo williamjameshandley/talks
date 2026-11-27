@@ -12,25 +12,409 @@
 % - \email{<email>}             <<email>>
 % - \tthref{<website>}          <website>
 % - \av[dist]{<quantity>}       <quantity>_{dist}
-% - \student{<name>}{<detail>}{<photo>}
+% - \student{<photo>}{<name>}{<detail>}
+
+\usetikzlibrary{positioning}
+\newcommand{\keyterm}[1]{\textbf{\textcolor{C0}{#1}}}
 
 % Talk details
 % ------------
-\title{<+Title+>}
-\subtitle{<+subtitle+>}
-\date{<+Date+>}
+\title{Agentic research workflows and inference sovereignty}
+\subtitle{Kavli Science Focus Meeting: Agentic Workflows in Astronomy and Beyond}
+\date{27\textsuperscript{th} November 2026}
+
+% \callback{name}: credit to an earlier speaker today, in one consistent style
+\newcommand{\callback}[1]{{\scriptsize\textcolor{C7}{(#1)}}}
 
 \begin{document}
 
+% ============================================================================
+% Slide 0: Title page (template default)
+% ============================================================================
 \begin{frame}
     \titlepage
 \end{frame}
 
+% ============================================================================
+% Slide 1: Opening question and show of hands
+% ============================================================================
 \begin{frame}
-    \frametitle{<+Frame title+>}
-    <+Content+>
+    \frametitle{What would you give an agent if the material\\never had to leave Cambridge?}
+    \vfill
+    \begin{block}{Show of hands}
+        \large
+        \begin{enumerate}
+            \setlength{\itemsep}{0.9em}
+            \item Who has used Claude Code, Cursor or another coding agent today?
+            \item Who has held back from giving something to an agent because it would go to a tech company's server?
+        \end{enumerate}
+    \end{block}
+    \vfill
 \end{frame}
+% Speaker notes (1:00, 0:00--1:00):
+% Two-stage show of hands:
+%   1. Who has used Claude Code, Cursor or another coding agent today?
+%   2. Who has held back from giving something to an agent because it would go to a tech
+%      company's server?
+% Start an agent on Zenith next so it runs in the background during the talk.
 
+% ============================================================================
+% Slide 2: Launch the background agent
+% ============================================================================
+\begin{frame}
+    \frametitle{Starting an agent on Cambridge Zenith}
+    \framesubtitle{\texttt{https://llm.hpc.cam.ac.uk/v1} \quad\textperiodcentered\quad \github{handley-lab/steve}}
+    \vfill
+    \begin{center}
+        \begin{tikzpicture}
+            \node[draw=C0,dashed,thick,rounded corners=5pt,fill=C0!3,inner sep=12pt,
+                  text width=0.86\textwidth,minimum height=0.54\textheight,align=center] {%
+                \textbf{\textcolor{C0}{Live terminal: launch}}\\[6pt]
+                {\small \texttt{steve} connected to Cambridge Zenith (\texttt{llm.hpc.cam.ac.uk})}\\[10pt]
+                {\footnotesize\textcolor{C7}{(Switch to the open terminal, start the prepared command, and leave it running whilst we talk)}}%
+            };
+        \end{tikzpicture}
+    \end{center}
+    \vfill
+\end{frame}
+% Speaker notes (0:45, 1:00--1:45):
+% Switch to the already-open steve terminal, start the prepared command on Zenith, and
+% return to the slides. Come back to it in a few minutes.
+
+% ============================================================================
+% Slide 3: The bargain with commercial providers
+% ============================================================================
+\begin{frame}
+    \frametitle{The bargain with commercial providers}
+    \framesubtitle{Subsidised compute now, and why we need Cambridge-run servers}
+    \vspace{-0.1cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{What we get}
+                \small
+                \begin{itemize}
+                    \setlength{\itemsep}{0.38em}
+                    \item Best-in-class coding agents and harnesses (Claude Code, Codex, Cursor)
+                    \item Subsidised tokens, well below cost: what if prices rise $100\times$? \callback{Chris~Pickard}; rotating commercial accounts \callback{Miles~Cranmer}
+                    \item I and my lab are heavy users, and I am not proposing you stop today
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{What goes the other way}
+                \small
+                \begin{itemize}
+                    \setlength{\itemsep}{0.38em}
+                    \item Our prompts, code and drafts feed the next model (IP worries me more than the bill)
+                    \item Silent backend changes, refusals and watermarks
+                    \item A corporate ``no training'' tick-box may suit your own calendar and health data \callback{Miles~Cranmer}, not exams, references or confidential science
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.20cm}
+    \begin{exampleblock}{}
+        \small
+        Keep using commercial subscriptions whilst they are cheap, and build servers Cambridge runs. A university server run by a colleague in the building and recording only metadata \callback{Ryan~Daniels}, is a different promise, and keeps US West Coast firms from deciding what science looks like.
+    \end{exampleblock}
+\end{frame}
+% Speaker notes (1:30, 1:45--3:15):
+% I use Claude Code and Codex myself and am not telling anyone to turn them off tomorrow.
+% The IP worries me more than the compute bill: our prompts and working feed the next
+% commercial model. A corporate "no training" tick-box is not something to rely on for
+% exams, references or confidential science. A Cambridge server with a colleague in the
+% building is a different promise, and keeps a handful of US West Coast companies from
+% deciding what science looks like.
+
+% ============================================================================
+% Slide 4: Running open weights on Zenith and on a desk
+% ============================================================================
+\begin{frame}[t]
+    \frametitle{Running open weights on Zenith and on a desk}
+    \framesubtitle{What looked two or three years away a year ago is usable now}
+    \vspace{-0.18cm}
+    \noindent
+    \begin{tikzpicture}
+        \node[draw=C0!45,fill=C0!6,rounded corners=4pt,inner sep=6pt,
+              text width=\dimexpr\textwidth-13pt\relax] {%
+            \footnotesize
+            \begin{minipage}[t]{0.475\linewidth}
+                \raggedright
+                \textbf{\textcolor{C0}{Cambridge Zenith}} (\texttt{MI355X} / \texttt{MI300X})\\[2pt]
+                Kimi, GLM, Mistral Le Chonk $\to$ \textbf{Claude Code / Codex-like quality} (running our agent now).
+            \end{minipage}\hfill
+            \begin{minipage}[t]{0.495\linewidth}
+                \raggedright
+                \textbf{\textcolor{C0}{An office GPU}} (\texttt{RTX 5090} / \texttt{RTX PRO 6000})\\[2pt]
+                Open weights at \textbf{last year's scripting level} (31B at full precision needs 6000-class memory; smaller models fit a 5090).
+            \end{minipage}%
+        };
+    \end{tikzpicture}
+
+    \vspace{0.10cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.315\textwidth}
+            \begin{block}{Science}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{0.25em}
+                    \item Fixed weights you can rerun years later
+                    \item Work \emph{on} models: logits, fine-tuning, distillation, pre-training \callback{Licong~Xu}
+                    \item Long local runs on a two-GPU workstation \callback{Licong~Xu}
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \begin{block}{Workflow}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{0.20em}
+                    \item No vendor refusals or watermarks
+                    \item Mix providers, cross-model review \callback{Miles~Cranmer}
+                    \item Parallel agents over large archives, no weekly caps
+                    \item \textbf{Confidential material stays in Cambridge}
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \begin{block}{Institution}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{0.30em}
+                    \item Grants buy shared GPUs the group keeps
+                    \item Students learn the stack; heavy users shape the service
+                    \item If we can leave a vendor, we can negotiate
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+% Speaker notes (1:30, 3:15--4:45):
+% Links to Ryan's memory and benchmark slides without redrawing them. Zenith is running
+% our agent in the background now. A year ago this looked two or three years away;
+% between Zenith and an office card the models handle scientific work, including parallel
+% agents over large archives without weekly caps. End on confidential material staying in
+% Cambridge to lead into exams.
+
+% ============================================================================
+% Slide 5: Checking exams that never left the room
+% ============================================================================
+\begin{frame}
+    \frametitle{Checking exams that never left the room}
+    \framesubtitle{Spring 2026 Part II Astrophysics, offline on local models}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figures/office-airgapped-machine.jpg}
+        \end{column}
+        \begin{column}{0.40\textwidth}
+            \small
+            \begin{itemize}
+                \setlength{\itemsep}{0.75em}
+                \item Assembled and checked locally on two RTX 6000s, with no network cable.
+                \item Found mistakes we had missed, on papers that could never go to a commercial API.
+                \item Ran on a rudimentary hand-rolled setup: it worked, and it was clunky.
+                \item Getting a model onto the box was straightforward; building a usable terminal interface was the hard part.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+% Speaker notes (1:00, 4:45--5:45):
+% Even with a rudimentary local setup on an unplugged office machine, agents assembled
+% and checked exam papers that could never touch a commercial provider. The clunky
+% hand-rolled setup leads into the next slide: serving the model was straightforward,
+% but building a good terminal interface around it is hard.
+
+% ============================================================================
+% Slide 6: Why we forked Codex
+% ============================================================================
+\begin{frame}[t]
+    \frametitle{Why we forked Codex}
+    \framesubtitle{Terminal interfaces are hard, and stock clients keep the vendor in the loop}
+    \vspace{-0.1cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.50\textwidth}
+            \footnotesize
+            \begin{enumerate}
+                \setlength{\itemsep}{0.6em}
+                \item \textbf{Terminal UIs are hard to get right.}
+                    Codex (OpenAI's open-source terminal agent, equivalent to Claude Code) already has that engineering, wired to an OpenAI account. Pointing stock Claude Code or Codex at another endpoint still goes through the vendor's client.
+                \item \textbf{We asked Codex to remove its OpenAI login.}
+                    It refused and locked the conversation. Grok made the edits; Codex reviewed Grok's diff and caught parts that should stay.
+                \item \textbf{Result (\keyterm{\texttt{steve}}):}
+                    tracks upstream Codex with OpenAI login and call-home stripped out. Explicit URLs and model choice (no default); runs offline.
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Comparison with \texttt{opencode}}
+                \footnotesize
+                \begin{itemize}
+                    \setlength{\itemsep}{0.4em}
+                    \item Serious open tool and the main client on Ryan's service. Aim with \texttt{steve}: bring \texttt{opencode}'s openness to Codex's performance.
+                    \item Hosted Console (not the local CLI) was breached in Oct 2026, exposing stored provider keys.
+                    \item Its local CLI can run offline, once default uploads, catalogue fetches, update checks and LSP downloads are switched off.
+                    \item \textbf{Defaults decide what people use, and whether traffic stays local.}
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+% Speaker notes (1:30, 5:45--7:15):
+% Explain Codex in one sentence for Claude Code and Cursor users; pointing stock Claude
+% Code or Codex at another API key still routes through the vendor's client.
+% Contrast generously with opencode (used by Ryan's control plane and Zenith's largest
+% client): good open tool; steve aims to bring that openness to Codex's performance.
+% Two design differences: opencode's hosted Console (not the local CLI) was breached in
+% October 2026 exposing stored provider keys, and running its CLI offline requires
+% disabling default uploads, catalogue fetches, update checks and language-server
+% downloads. Defaults decide which model dominates a shared service and where traffic goes.
+% Next: the data side of the same stack at the IoA (CamCEAD and CASPER).
+
+% ============================================================================
+% Slide 7: Agent-ready archives at the IoA: CamCEAD and CASPER
+% ============================================================================
+\begin{frame}[t]
+    \frametitle{Agent-ready archives at the IoA: CamCEAD and CASPER}
+    \framesubtitle{Nic Walton, Alireza Molaeinezhad (CamCEAD) \hfill \tthref{camcead.ast.cam.ac.uk} \quad \tthref{casper.ast.cam.ac.uk}}
+    \vspace{-0.05cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.58\textwidth}
+            \footnotesize
+            \begin{itemize}
+                \setlength{\itemsep}{0.55em}
+                \item \textbf{CamCEAD} (IoA astronomical data centre: CASU, Gaia, CU9/TOPCAT, WEAVE) built \textbf{CASPER}, an agent layer over its archives (Raven sign-in).
+                \item \textbf{Survey tools and skills:} runs Gaia DR3 and WEAVE queries with parallax zero-point, astrometry and photometry corrections (tested up to 1,000-star queries).
+                \item \textbf{In-house compute and data rights:} serves open models (Mistral) on local grant hardware and IRIS allocations, with Claude connectors. WEAVE members get proprietary WEAVE data; outsiders do not.
+                \item \textbf{Zenith next:} introduced Nic and Alireza to Ryan Daniels to try CASPER against Zenith's larger models.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \vspace{0.15cm}
+            \begin{tikzpicture}[
+                layer/.style={draw=C0!55,fill=C0!6,rounded corners=4pt,inner sep=7pt,
+                              text width=\dimexpr\linewidth-16pt\relax,align=left}
+            ]
+                \node[layer] (inf) at (0,0) {%
+                    {\small\textbf{\textcolor{C0}{Inference}}}\\[2pt]
+                    {\footnotesize Cambridge Zenith\\(Ryan Daniels / RCS)}%
+                };
+                \node[layer,draw=C2!65,fill=C2!6,below=0.35cm of inf] (har) {%
+                    {\small\textbf{\textcolor{C2}{Harness}}}\\[2pt]
+                    {\footnotesize \texttt{steve} (explicit endpoints, runs offline)}%
+                };
+                \node[layer,below=0.35cm of har] (dat) {%
+                    {\small\textbf{\textcolor{C0}{Data \& permissions}}}\\[2pt]
+                    {\footnotesize CASPER / CamCEAD (proprietary WEAVE, Gaia DR3)}%
+                };
+                \draw[->,C0!70,thick] (inf.south) -- (har.north);
+                \draw[->,C0!70,thick] (har.south) -- (dat.north);
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+% Speaker notes (1:00, 7:15--8:15):
+% Credit Nic Walton, Alireza Molaeinezhad and CamCEAD clearly -- not my group's work; I sit
+% on the CamCEAD committee. At the 9 November meeting they demoed CASPER: asking for the
+% Gaia demo returned 60 stars; asking for a thousand ran the full query with parallax
+% zero-point, astrometry and photometry corrections. Built in at the infrastructure level,
+% running open models (Mistral) on local grant hardware and IRIS allocations. Because it
+% runs in-house behind Raven, it knows each user's data rights (WEAVE members get
+% proprietary WEAVE data; outsiders do not). Introduced Nic and Alireza to Ryan Daniels to
+% test Zenith's larger models: inference, harness and data all inside Cambridge.
+
+% ============================================================================
+% Slide 8: Examining, hiring, marking and review
+% ============================================================================
+\begin{frame}[t]
+    \frametitle{Examining, hiring, marking and review}
+    \framesubtitle{Confidential batch work we can run when the data stays in Cambridge \callback{Ryan~Daniels}}
+    \vspace{-0.05cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.315\textwidth}
+            \begin{block}{Postdoc applicant sifting}
+                \footnotesize
+                {\scriptsize\textcolor{C1}{\emph{early internal experiment}}}\\[3pt]
+                Applications are up several-fold. Agents can read every application alongside human shortlisting. Tried on my own postdoc round.
+            \end{block}
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \begin{block}{CATAM prep \& marking}
+                \footnotesize
+                {\scriptsize\textcolor{C1}{\emph{early internal experiment}}}\\[3pt]
+                Checking worked solutions and mark schemes in-house; student scripts stay out.
+            \end{block}
+        \end{column}
+        \begin{column}{0.315\textwidth}
+            \begin{block}{Supervision work}
+                \footnotesize
+                {\scriptsize\textcolor{C1}{\emph{early internal experiment}}}\\[-1pt]
+                {\scriptsize\textcolor{C7}{(Toby Lovick, 16:30)}}\\[3pt]
+                Small-group teaching with unobstructive AI around example sheets and the board.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.18cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Telescope time allocation}
+                \footnotesize
+                Screening and cross-checking observing proposals in-house, keeping unpublished targets and science cases in Cambridge.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Reviewing papers}
+                \footnotesize
+                Checking derivations, claims and literature on unpublished manuscripts locally, and measuring AI-reviewer bias on weights we control.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.18cm}
+    \begin{exampleblock}{}
+        \footnotesize
+        There is an irreducible $\sim$20\% of human judgement in science \callback{Hiranya~Peiris, Matthew~Evans}, but we spend most of our time, energy and attention on reading, checking and screening that agents do \emph{better}.
+    \end{exampleblock}
+\end{frame}
+% Speaker notes (2:30, 8:15--10:45):
+% Move from proprietary survey data (CASPER) to confidential departmental work:
+%   - Mention I have tried applicant sifting on my own postdoc round (do not claim it
+%     was local-only; do not mention the fellowship longlist).
+%   - CATAM is worked solutions and mark schemes only, no student scripts.
+%   - Hand supervision to Toby Lovick at 16:30.
+% Land on the ~20% point: human judgement stays with people, and that is where our time,
+% energy and attention should go whilst agents handle the reading, checking and screening
+% they do better. Then check back on the running steve session.
+
+% ============================================================================
+% Slide 9: Back to the agent
+% ============================================================================
+\begin{frame}
+    \frametitle{Back to the agent on Cambridge Zenith}
+    \framesubtitle{\texttt{https://llm.hpc.cam.ac.uk/v1} \quad\textperiodcentered\quad \github{handley-lab/steve}}
+    \vfill
+    \begin{center}
+        \begin{tikzpicture}
+            \node[draw=C0,dashed,thick,rounded corners=5pt,fill=C0!3,inner sep=12pt,
+                  text width=0.86\textwidth,minimum height=0.54\textheight,align=center] {%
+                \textbf{\textcolor{C0}{Live terminal: result}}\\[6pt]
+                {\small What \texttt{steve} did unattended on Cambridge Zenith (\texttt{llm.hpc.cam.ac.uk})}\\[10pt]
+                {\footnotesize\textcolor{C7}{(Switch back to the terminal window, or replace with a terminal screenshot / recorded fallback for the PDF)}}%
+            };
+        \end{tikzpicture}
+    \end{center}
+    \vfill
+\end{frame}
+% Speaker notes (1:30, 10:45--12:15, hard stop):
+% Switch back to the steve terminal and show what the agent produced unattended on
+% Cambridge tokens. Name steve plainly and show the endpoint it hit. Keep a pre-recorded
+% clip ready as fallback; never debug a terminal live. Nothing on Conclusions depends on
+% the demo output, so trim 30 s here if earlier slides ran long.
+
+% ============================================================================
+% Slide 10: Conclusions (template frame restored)
+% ============================================================================
 \begin{frame}
     \frametitle{Conclusions}
     \framesubtitle{\tthref{handley-lab.co.uk}}
@@ -65,6 +449,60 @@
         \includegraphics[width=0.075\textheight]{people/antigravity.jpg}%
         \includegraphics[width=0.075\textheight]{people/muse.jpg}%
     };
+
+    \small
+    \begin{itemize}
+        \setlength{\itemsep}{0.45em}
+        \item \textbf{Cambridge inference and archives} keep IP and confidential data in-house.
+        \item \textbf{Open weights work} on Zenith (Kimi, GLM, Le Chonk) and an office GPU (5090 / 6000).
+        \item \keyterm{\texttt{steve}} \github{handley-lab/steve} tracks Codex with OpenAI login and call-home removed.
+        \item \textbf{Save human energy for the $\sim$20\% of judgement;} let agents do what they do \emph{better}.
+        \item \textbf{Next steps: \texttt{steve} + Ryan's Cambridge service.} Get a Zenith key, try a task locally, and compare notes if a regular KICC group forms after today.
+    \end{itemize}
+
+    \vspace{0.40cm}
+    \begin{center}
+        {\normalsize\bfseries\textcolor{C0}{What would you give an agent if the material never had to leave Cambridge?}}
+    \end{center}
+    \vspace{0.25cm}
+    {\footnotesize\emph{AI for science, by scientists}}
+\end{frame}
+% Speaker notes (0:45, 12:15--13:00, stays up for 2:00 Q&A):
+% Leave the question up and open the floor. Do not pitch install steps; anyone interested
+% has the steve link right in front of them. Hand over cleanly to James Alvey at 14:15.
+
+\appendix
+
+% ============================================================================
+% Appendix: Why is it called steve?
+% ============================================================================
+\begin{frame}
+    \frametitle{Why is it called \texttt{steve}?}
+    \vspace{0.1cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.25\textwidth}
+            \centering
+            \includegraphics[height=3.4cm,keepaspectratio]{figures/alan-turing.jpg}\\[4pt]
+            {\footnotesize\textbf{Alan Turing}\\Namesake of \texttt{alan}}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \includegraphics[height=3.4cm,keepaspectratio]{figures/marmot-alan.jpg}\\[4pt]
+            {\footnotesize\textbf{BBC} \emph{Walk on the Wild Side}\\``Alan! \ldots\ Alan! \ldots\ Steve!''}
+        \end{column}
+        \begin{column}{0.25\textwidth}
+            \centering
+            \includegraphics[height=3.4cm,keepaspectratio]{figures/alan-partridge.jpg}\\[4pt]
+            {\footnotesize\textbf{Alan Partridge}\\Played by Steve Coogan}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.45cm}
+    \small
+    My version of Miles Cranmer's setup is called \texttt{alan}, which I run at home in place of Alexa. Calling out ``Alan!'' at home reminded me too much of the BBC marmots, so the coding harness \texttt{alan} uses became \texttt{steve}.
+
+    \vfill
+    {\tiny\textcolor{C7}{Images: Alan Turing and Alan Partridge via Wikimedia Commons; marmot frame from BBC \emph{Walk on the Wild Side} (BBC YouTube).}}
 \end{frame}
 
 \end{document}
